@@ -15,7 +15,11 @@ To install or update the binary, run the installer script:
 `shw pd` prints directory paths. To turn it into a `cd` command, add this shell function:
 
 ```bash
-shwcd() { cd "$(shw pd "$@")" }
+shwcd() {
+  local dir
+  dir="$(shw pd "$@")" || return
+  cd -- "$dir"
+}
 ```
 
 Then use it to navigate:

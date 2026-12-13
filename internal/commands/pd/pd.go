@@ -16,7 +16,7 @@ func Command() *cli.Command {
 	pd := &cli.Command{
 		Name:        "pd",
 		Summary:     "Print a directory path for shell navigation",
-		Description: "Resolve and print directory paths, designed for use with a shell wrapper like: shwcd() { cd \"$(shw pd \"$@\")\" }",
+		Description: `Resolve and print directory paths, designed for use with a shell wrapper like: shwcd() { local dir; dir="$(shw pd "$@")" && cd -- "$dir"; }`,
 		Usage:       "shw pd <command>",
 	}
 
