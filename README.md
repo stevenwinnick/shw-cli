@@ -10,6 +10,24 @@ To install or update the binary, run the installer script:
 ./scripts/install.sh
 ```
 
+## Shell Setup
+
+`shw pd` prints directory paths. To turn it into a `cd` command, add this shell function:
+
+```bash
+shwcd() {
+  local dir
+  dir="$(shw pd "$@")" || return
+  cd -- "$dir"
+}
+```
+
+Then use it to navigate:
+
+```bash
+shwcd primary     # Go to the root of the repo's primary worktree
+```
+
 ## Help
 
 Use `-h` or `--help` at any level to inspect available commands and usage
