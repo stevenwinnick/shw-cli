@@ -44,10 +44,21 @@ func Primary(dir string, stdout io.Writer) error {
 		return err
 	}
 
-	// Git always lists the primary worktree first
-	firstLine, _, _ := strings.Cut(output, "\n")
-	path, ok := strings.CutPrefix(firstLine, worktreePathPrefix)
-	if !ok || path == "" {
+	// Git always lists the primary worktree record first, terminated by a blank line
+	var path string
+	for _, line := range strings.Split(output, "\n") {
+		line = strings.TrimSuffix(line, "\r")
+		if line == "" {
+			break
+		}
+		if line == "bare" {
+			return fmt.Errorf("repository is bare and has no primary worktree")
+		}
+		if p, ok := strings.CutPrefix(line, worktreePathPrefix); ok && path == "" {
+			path = p
+		}
+	}
+	if path == "" {
 		return fmt.Errorf("could not find the primary worktree in `git worktree list` output")
 	}
 

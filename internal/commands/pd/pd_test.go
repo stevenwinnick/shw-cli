@@ -27,6 +27,27 @@ func TestPrimaryPrintsPrimaryWorktreeFromLinkedWorktree(t *testing.T) {
 	assertPrimary(t, linkedDir, repoDir)
 }
 
+func TestPrimaryFailsForBareRepoWithLinkedWorktree(t *testing.T) {
+	sourceRepo := initRepo(t)
+	bareDir := filepath.Join(t.TempDir(), "repo.git")
+	runGit(t, "", "clone", "--bare", sourceRepo, bareDir)
+
+	linkedDir := filepath.Join(t.TempDir(), "linked")
+	runGit(t, bareDir, "worktree", "add", "-b", "feature", linkedDir)
+
+	stdout := &bytes.Buffer{}
+	err := Primary(linkedDir, stdout)
+	if err == nil {
+		t.Fatal("expected an error for a bare repository")
+	}
+	if !strings.Contains(err.Error(), "bare") {
+		t.Fatalf("expected error to mention bare repository, got %v", err)
+	}
+	if stdout.Len() != 0 {
+		t.Fatalf("expected no path to be printed, got %q", stdout.String())
+	}
+}
+
 func TestPrimaryFailsOutsideRepo(t *testing.T) {
 	stdout := &bytes.Buffer{}
 
